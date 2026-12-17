@@ -2,6 +2,8 @@
 
 在终端用自己的账号调用已有的 Eidela 后台 API。这个薄封装依赖 Cloudflare Access，不是另一套后台，不发放权限，也不会绕过审批。后台仍按账号和模块决定是否允许操作。
 
+给本地 Agent 使用时，先读 [SKILL.md](./SKILL.md)。里面有各模块入口、身份检查和写入注意事项。
+
 ## 安装
 
 安装 [Cloudflare 官方 cloudflared](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflared/download/)，并确保命令在 `PATH` 中。

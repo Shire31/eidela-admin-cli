@@ -25,6 +25,6 @@ export EIDELA_ADMIN_ORIGIN='https://admin.example.com'
 ./eidela-admin request GET '/api/session'
 ```
 
-已有 JSON 写接口也可手动使用 `request METHOD /path JSON_FILE`。请先向接口 Owner 确认正确契约与授权；写操作可能改变线上数据或产生费用，工具不会替你重试或批准。遇到 `403` 请核对账号和模块权限。需要 Cloudflare 客户端支持的其他选项时，可以直接使用官方 `cloudflared access curl`。
+已有 JSON 写接口可手动使用 `request METHOD /path JSON_FILE`。非 GET 请求会带上配置中的同源 `Origin`，满足后台的来源检查；这不会授予权限。请先确认正确契约与授权，写操作可能改变线上数据或产生费用，工具不会替你重试或批准。遇到 `403` 请核对后台地址、当前账号和模块权限。需要其他选项时，可以直接使用官方 `cloudflared access curl`。
 
 本仓库不包含任何后台数据、授权配置或凭据。测试使用本地桩，不访问实际后台：`sh test.sh`。

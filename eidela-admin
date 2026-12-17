@@ -71,4 +71,8 @@ if [ "$#" -eq 1 ]; then
   set -- --header 'Content-Type: application/json' --data-binary "@$1"
 fi
 
+if [ "$method" != GET ]; then
+  set -- --header "Origin: $origin" "$@"
+fi
+
 exec cloudflared access curl "$origin$path"   --silent --show-error --fail-with-body --globoff   --no-location --no-location-trusted --proto '=https'   --request "$method" --header 'Accept: application/json' "$@"

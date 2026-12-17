@@ -22,11 +22,22 @@ actual=$(run get '/api/example?next=%2F&x=1')
 assert_line '<https://admin.example.com/api/example?next=%2F&x=1>'
 assert_line '<--no-location>'
 assert_line '<GET>'
+if printf '%s\n' "$actual" | grep -Fq '<Origin:'; then
+  echo 'GET 不应带 Origin' >&2
+  exit 1
+fi
 
 printf '{}\n' > "$tmp/body file.json"
-actual=$(run request PATCH /api/example "$tmp/body file.json")
-assert_line '<PATCH>'
-assert_line "<@$tmp/body file.json>"
+for method in POST PUT PATCH DELETE; do
+  actual=$(run request "$method" /api/rules/changes "$tmp/body file.json")
+  assert_line "<$method>"
+  assert_line '<https://admin.example.com/api/rules/changes>'
+  assert_line '<Origin: https://admin.example.com>'
+  assert_line '<Content-Type: application/json>'
+  assert_line "<@$tmp/body file.json>"
+done
+actual=$(run request DELETE /api/example)
+assert_line '<Origin: https://admin.example.com>'
 reject get '//other.example/foo'
 reject get 'https://other.example/foo'
 reject get '/api/x y'

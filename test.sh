@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+cat > "$tmp/cloudflared" <<'EOF'
+#!/bin/sh
+printf '<%s>\n' "$@"
+EOF
+chmod +x "$tmp/cloudflared"
+PATH="$tmp:$PATH"
+export PATH EIDELA_ADMIN_ORIGIN=https://admin.example.com
+run() { sh "$root/eidela-admin" "$@"; }
+reject() { if run "$@" > /dev/null 2>&1; then echo "意外接受: $*" >&2; exit 1; fi; }
+assert_line() { printf '%s\n' "$actual" | grep -Fqx -- "$1"; }
+
+run --help | grep -q '用法'
+actual=$(run login)
+assert_line '<https://admin.example.com>'
+assert_line '<--quiet>'
+actual=$(run get '/api/example?next=%2F&x=1')
+assert_line '<https://admin.example.com/api/example?next=%2F&x=1>'
+assert_line '<--no-location>'
+assert_line '<GET>'
+
+printf '{}\n' > "$tmp/body file.json"
+actual=$(run request PATCH /api/example "$tmp/body file.json")
+assert_line '<PATCH>'
+assert_line "<@$tmp/body file.json>"
+reject get '//other.example/foo'
+reject get 'https://other.example/foo'
+reject get '/api/x y'
+reject request GET /api/example "$tmp/body file.json"
+reject login --debug
+reject request --next /api/example
+EIDELA_ADMIN_ORIGIN='https://trusted.example@other.example' reject get /api/example
+EIDELA_ADMIN_ORIGIN='https://trusted.example/path' reject get /api/example
+EIDELA_ADMIN_ORIGIN='http://trusted.example' reject get /api/example
+printf '所有本地测试通过。\n'

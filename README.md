@@ -15,17 +15,21 @@ cd eidela-admin-cli
 # 示例占位地址。请换成你的管理员提供的官方 HTTPS 后台域名。
 export EIDELA_ADMIN_ORIGIN='https://admin.example.com'
 ./eidela-admin login
-./eidela-admin get /api/session
+# 首次使用已获准的账号时，从后台首页完成 Identity 绑定；首页返回 HTML。
+./eidela-admin get / >/dev/null
 ```
 
-登录用 Cloudflare 官方流程。网页已登录不代表命令行已登录；按提示用自己获准的账号完成授权。不要分享任何登录态、凭据或会话输出。若用多个账号，先用只读会话接口确认当前身份再操作，不要把网页登录头像当成 CLI 身份凭证。
+`login` 是 Cloudflare Access 登录。网页登录不等于 CLI 已登录；按提示使用本人获准的账号。首次 Identity 绑定只发生在后台首页的 `GET /`，不会给账号增加权限。
 
 ## 请求接口
 
 ```sh
-./eidela-admin get '/api/session'
-./eidela-admin request GET '/api/session'
+# 示例：读取创作台的工具列表。请换成实际要用的模块及其只读接口。
+./eidela-admin get '/api/design/tools'
+./eidela-admin request GET '/api/design/tools'
 ```
+
+首页能打开不代表每个模块都有权限。`GET /api/session` 属于案例库管理，需要 `case-library-admin`；返回 403 不代表 CLI 没登录。不要分享登录态、凭据或会话输出。多个账号并用时，先确认 CLI 使用的是获准账号，不要从网页登录头像推断。
 
 已有 JSON 写接口可手动使用 `request METHOD /path JSON_FILE`。非 GET 请求会带上配置中的同源 `Origin`，满足后台的来源检查；这不会授予权限。请先确认正确契约与授权，写操作可能改变线上数据或产生费用，工具不会替你重试或批准。遇到 `403` 请核对后台地址、当前账号和模块权限。需要其他选项时，可以直接使用官方 `cloudflared access curl`。
 

@@ -1,0 +1,92 @@
+{
+  "schema": "eidela-release.v1",
+  "rollout": {
+    "policy": "explicit-enabled-targets-only",
+    "enabledTargets": ["media"],
+    "disabledReasons": {
+      "case": "awaiting reviewed Case release contract and operator authorization",
+      "design": "not yet migrated to the unified release contract",
+      "identity": "not yet migrated to the unified release contract",
+      "reference": "not yet migrated to the unified release contract",
+      "dsh-posting": "not yet migrated to the unified release contract",
+      "dsh-reflector": "not yet migrated to the unified release contract",
+      "dsh-experience": "not yet migrated to the unified release contract"
+    }
+  },
+  "targets": {
+    "media": {
+      "enabled": true,
+      "repository": "~/Documents/eidela-media",
+      "worker": "eidela-media-service",
+      "preflight": ["npm", "run", "release:preflight"],
+      "build": ["npm", "run", "worker:check"],
+      "deploy": ["npm", "run", "release:deploy"],
+      "verify": ["npm", "run", "release:verify"],
+      "recovery": {
+        "command": ["npm", "run", "release:recover", "--", "${ATTEMPT_ID}", "${RECOVERY_FILE}"],
+        "contract": {"format": "json", "required": ["attempt_id", "outcome", "source.head", "source.tree", "previous_serving", "failed_log_sha256", "evidence_sha256"]}
+      },
+      "auth": {"preflight": false, "build": false, "deploy": true, "verify": true, "recover": true},
+      "verifyContract": {
+        "format": "json",
+        "proofPath": "proof",
+        "source": {"revisionField": "candidate_commit", "treeField": "candidate_tree"},
+        "deployment": {"deploymentField": "deployment_id", "versionField": "version_id"},
+        "health": {"field": "health", "value": "ok"}
+      },
+      "health": {"url": "https://media-api.eidela.com/healthz", "allowedStatuses": [200]}
+    },
+    "case": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-case-library",
+      "worker": "eidela-case-library",
+      "preflight": ["npm", "run", "deploy", "--", "--preflight"],
+      "build": ["npm", "run", "build"],
+      "deploy": ["npm", "run", "deploy", "--", "--continue-upload", "--upgrade-code-only-intake"],
+      "health": {"url": "https://case-library.eidela.com/healthz", "allowedStatuses": [200]}
+    },
+    "design": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-design",
+      "worker": "eidela-design",
+      "build": ["npx", "wrangler", "deploy", "--dry-run", "--config", "creation-service/wrangler.jsonc"],
+      "deploy": ["npx", "wrangler", "deploy", "--config", "creation-service/wrangler.jsonc"],
+      "health": {"url": "https://admin.eidela.com/healthz", "allowedStatuses": [200, 302]}
+    },
+    "identity": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-identity",
+      "worker": "eidela-identity",
+      "build": ["npm", "run", "worker:check"],
+      "deploy": ["npx", "wrangler", "deploy", "--config", "services/identity-service/wrangler.jsonc"]
+    },
+    "reference": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-design-reference",
+      "worker": "eidela-design-reference",
+      "build": ["npm", "run", "build"],
+      "deploy": ["npm", "run", "deploy"]
+    },
+    "dsh-posting": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-dsh-agent",
+      "worker": "eidela-posting-agent",
+      "build": ["npm", "run", "bundle:posting"],
+      "deploy": ["npx", "wrangler", "deploy", "--config", "deployments/wrangler.posting.jsonc"]
+    },
+    "dsh-reflector": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-dsh-agent",
+      "worker": "eidela-reflector",
+      "build": ["npm", "run", "bundle:reflector"],
+      "deploy": ["npx", "wrangler", "deploy", "--config", "deployments/wrangler.reflector.jsonc"]
+    },
+    "dsh-experience": {
+      "enabled": false,
+      "repository": "~/Documents/eidela-dsh-agent",
+      "worker": "eidela-experience",
+      "build": ["npm", "run", "bundle:experience"],
+      "deploy": ["npx", "wrangler", "deploy", "--config", "services/experience/wrangler.jsonc"]
+    }
+  }
+}

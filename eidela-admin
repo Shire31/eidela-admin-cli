@@ -7,6 +7,8 @@ usage() {
   eidela-admin login
   eidela-admin get /path
   eidela-admin request METHOD /path [JSON_FILE]
+  eidela-admin release plan|preflight|deploy|verify TARGET
+  eidela-admin release recover TARGET ATTEMPT_ID RECOVERY_FILE
 
 先设置 EIDELA_ADMIN_ORIGIN 为管理员提供的 HTTPS 来源地址（无路径）。
 EOF
@@ -23,6 +25,15 @@ esac
 
 verb=$1
 shift
+if [ "$verb" = release ]; then
+  case "$1:$#" in
+    recover:4|plan:2|preflight:2|deploy:2|verify:2) ;;
+    *) die 'release 参数不正确。' ;;
+  esac
+  case "$1" in plan|preflight|deploy|verify|recover) ;; *) die '不支持该发布操作。' ;; esac
+  command -v node >/dev/null 2>&1 || die '请先安装 Node.js。'
+  exec node "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/eidela-release.mjs" "$@"
+fi
 origin=${EIDELA_ADMIN_ORIGIN:-}
 case "$origin" in
   https://*) host=${origin#https://} ;;

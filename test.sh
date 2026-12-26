@@ -44,6 +44,7 @@ reject get '/api/x y'
 reject request GET /api/example "$tmp/body file.json"
 reject login --debug
 reject request --next /api/example
+reject release plan media
 EIDELA_ADMIN_ORIGIN='https://trusted.example@other.example' reject get /api/example
 EIDELA_ADMIN_ORIGIN='https://trusted.example/path' reject get /api/example
 EIDELA_ADMIN_ORIGIN='http://trusted.example' reject get /api/example

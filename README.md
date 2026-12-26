@@ -4,6 +4,8 @@
 
 给本地 Agent 使用时，先读 [SKILL.md](./SKILL.md)。里面有各模块入口、身份检查和写入注意事项。
 
+本工具只调用管理后台 API。它不负责 Git checkout、Worker 部署、数据库迁移、生产流量切换或发布恢复。生产发布必须使用对应业务仓库的正式流程。
+
 ## 安装
 
 安装 [Cloudflare 官方 cloudflared](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflared/download/)，并确保命令在 `PATH` 中。

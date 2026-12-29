@@ -36,6 +36,14 @@ for method in POST PUT PATCH DELETE; do
   assert_line '<Content-Type: application/json>'
   assert_line "<@$tmp/body file.json>"
 done
+actual=$(printf '%s\n' '{"query":"客厅"}' | run request POST /api/cases/search -)
+assert_line '<https://admin.example.com/api/cases/search>'
+assert_line '<Origin: https://admin.example.com>'
+assert_line '<Content-Type: application/json>'
+assert_line '<--data-binary>'
+assert_line '<@->'
+reject request GET /api/cases/search/schema -
+reject request POST /api/cases/search "$tmp/missing.json"
 actual=$(run request DELETE /api/example)
 assert_line '<Origin: https://admin.example.com>'
 reject get '//other.example/foo'

@@ -6,9 +6,10 @@ usage() {
 用法：
   eidela-admin login
   eidela-admin get /path
-  eidela-admin request METHOD /path [JSON_FILE]
+  eidela-admin request METHOD /path [JSON_FILE|-]
 
 先设置 EIDELA_ADMIN_ORIGIN 为管理员提供的 HTTPS 来源地址（无路径）。
+用 - 从标准输入读取 JSON。案例库搜索语法见 SKILL.md。
 EOF
 }
 
@@ -67,7 +68,9 @@ printf '%s' "$path" | LC_ALL=C grep -Eq '^[-a-zA-Z0-9._~/?:=%+@,&]*$' ||
 
 if [ "$#" -eq 1 ]; then
   [ "$method" != GET ] || die 'GET 不接受 JSON 文件。'
-  [ -f "$1" ] && [ -r "$1" ] || die '无法读取 JSON 文件。'
+  if [ "$1" != - ]; then
+    [ -f "$1" ] && [ -r "$1" ] || die '无法读取 JSON 文件。'
+  fi
   set -- --header 'Content-Type: application/json' --data-binary "@$1"
 fi
 

@@ -6,10 +6,13 @@ usage() {
 用法：
   eidela-admin login
   eidela-admin get /path
+  eidela-admin receipt intake.json
   eidela-admin request METHOD /path [JSON_FILE|-]
 
 先设置 EIDELA_ADMIN_ORIGIN 为管理员提供的 HTTPS 来源地址（无路径）。
-用 - 从标准输入读取 JSON。案例库搜索语法见 SKILL.md。
+用 - 从标准输入读取 JSON。例如按时间查看最新的 5 个方案
+  printf '%s\n' '{"sort":"newest","size":5}' | ./eidela-admin request POST /api/cases/search -
+案例库搜索、入库和回执查询见 SKILL.md。
 EOF
 }
 
@@ -42,6 +45,14 @@ case "$verb" in
     ;;
   get)
     [ "$#" -eq 1 ] || die 'get 需要一个路径。'
+    method=GET
+    ;;
+  receipt)
+    [ "$#" -eq 1 ] && [ -f "$1" ] && [ -r "$1" ] || die 'receipt 需要原入库 JSON 文件。'
+    command -v node >/dev/null 2>&1 || die '按原文件查询回执需要 Node.js 20 或更高版本。'
+    root=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+    receipt=$(node "$root/receipt-path.mjs" "$1")
+    set -- "$receipt"
     method=GET
     ;;
   request)

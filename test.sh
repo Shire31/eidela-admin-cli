@@ -42,6 +42,35 @@ assert_line '<Origin: https://admin.example.com>'
 assert_line '<Content-Type: application/json>'
 assert_line '<--data-binary>'
 assert_line '<@->'
+# The Case Worker derives this key from the sample's source, independent of image URLs.
+intake="$tmp/intake file.json"
+cat > "$intake" <<'JSON'
+{"submission":{"original":"https://example.org/room.jpg","proposals":["https://example.org/design.jpg"]},"source":{"actionId":"replace-with-unique-id","system":"admin-cli","scope":" manual "}}
+JSON
+actual=$(run request POST /v1/ingestions "$intake")
+assert_line '<https://admin.example.com/v1/ingestions>'
+assert_line '<POST>'
+assert_line '<Origin: https://admin.example.com>'
+assert_line "<@$intake>"
+actual=$(cd "$tmp" && run receipt "$intake")
+assert_line '<https://admin.example.com/v1/ingestions/by-key/ingest_56334c60a7bfc503e8c41924ec024fc7c0fb9b7ce819f66029b10d5fa0a940db>'
+assert_line '<GET>'
+if printf '%s\n' "$actual" | grep -Eq 'data-binary|Origin:|example.org|intake file|replace-with'; then
+  echo '查回执不应带原入库文件或内容' >&2
+  exit 1
+fi
+actual=$(run get /v1/jobs/job_12345678)
+assert_line '<https://admin.example.com/v1/jobs/job_12345678>'
+assert_line '<GET>'
+reject receipt
+reject receipt "$tmp/missing.json"
+reject receipt "$intake" extra
+reject receipt "$tmp/body file.json"
+printf 'private-malformed-input' > "$intake"
+if run receipt "$intake" > "$tmp/error" 2>&1 || grep -q 'private-malformed-input' "$tmp/error"; then
+  echo '无效 JSON 必须拒绝并保密' >&2
+  exit 1
+fi
 reject request GET /api/cases/search/schema -
 reject request POST /api/cases/search "$tmp/missing.json"
 actual=$(run request DELETE /api/example)
